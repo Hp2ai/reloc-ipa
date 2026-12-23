@@ -1,0 +1,26 @@
+name: build-ipa
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.23' }
+      - name: Build gomobile framework
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          export PATH=$PATH:$(go env GOPATH)/bin
+          gomobile init
+          cd mobile && go mod init relocmobile 2>/dev/null; go mod tidy; cd ..
+          gomobile bind -target=ios -o RelocMobile.xcframework ./mobile
+      - name: Generate Xcode project and build unsigned IPA
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project RelocApp.xcodeproj -scheme RelocApp -configuration Release \
+            -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath build
+          mkdir -p Payload && cp -r build/Build/Products/Release-iphoneos/RelocApp.app Payload/
+          zip -r Reloc-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: Reloc-unsigned-ipa, path: Reloc-unsigned.ipa }
