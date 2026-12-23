@@ -11,7 +11,7 @@ targets:
       - framework: RelocMobile.xcframework
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.hppzwt.reloc
+        PRODUCT_BUNDLE_IDENTIFIER: com.hppzwt.hyy
         INFOPLIST_KEY_UILaunchStoryboardName: ""
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         GENERATE_INFOPLIST_FILE: YES
