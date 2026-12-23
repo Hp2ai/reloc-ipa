@@ -15,8 +15,7 @@ jobs:
           go install golang.org/x/mobile/cmd/gomobile@latest
           export PATH=$PATH:$(go env GOPATH)/bin
           gomobile init
-          cd mobile && go mod tidy && cd ..
-          gomobile bind -target=ios -o RelocMobile.xcframework ./mobile
+          cd mobile && go get -tool golang.org/x/mobile/cmd/gobind && go mod tidy && gomobile bind -target=ios -o ../RelocMobile.xcframework .
       - name: Generate Xcode project and build unsigned IPA
         run: |
           brew install xcodegen
