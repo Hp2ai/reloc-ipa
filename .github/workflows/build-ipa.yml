@@ -1,5 +1,7 @@
 name: build-ipa
 on: [workflow_dispatch, push]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -13,7 +15,7 @@ jobs:
           go install golang.org/x/mobile/cmd/gomobile@latest
           export PATH=$PATH:$(go env GOPATH)/bin
           gomobile init
-          cd mobile && go mod init relocmobile 2>/dev/null; go mod tidy; cd ..
+          cd mobile && go mod tidy && cd ..
           gomobile bind -target=ios -o RelocMobile.xcframework ./mobile
       - name: Generate Xcode project and build unsigned IPA
         run: |
@@ -25,3 +27,11 @@ jobs:
           zip -r Reloc-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: Reloc-unsigned-ipa, path: Reloc-unsigned.ipa }
+
+      - name: Publish IPA to Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Reloc IPA
+          files: Reloc-unsigned.ipa
